@@ -5,8 +5,6 @@ defmodule Wallaby.Chrome.Chromedriver.ServerTest do
   alias Wallaby.TestSupport.TestScriptUtils
   alias Wallaby.TestSupport.TestWorkspace
   alias Wallaby.TestSupport.Utils
-
-  alias Wallaby.Chrome
   alias Wallaby.Chrome.Chromedriver.Server
 
   @moduletag :capture_log
@@ -94,7 +92,7 @@ defmodule Wallaby.Chrome.Chromedriver.ServerTest do
 
   test "crashes when the wrapper script is killed" do
     Process.flag(:trap_exit, true)
-    {:ok, chromedriver_path} = Chrome.find_chromedriver_executable()
+    chromedriver_path = write_fake_chromedriver_script!(TestWorkspace.mkdir!())
     {:ok, server} = Server.start_link(chromedriver_path)
     :ok = Server.wait_until_ready(server)
     wrapper_script_os_pid = Server.get_wrapper_script_os_pid(server)
@@ -112,7 +110,7 @@ defmodule Wallaby.Chrome.Chromedriver.ServerTest do
 
   test "crashes when chromedriver is killed" do
     Process.flag(:trap_exit, true)
-    {:ok, chromedriver_path} = Chrome.find_chromedriver_executable()
+    chromedriver_path = write_fake_chromedriver_script!(TestWorkspace.mkdir!())
     {:ok, server} = Server.start_link(chromedriver_path)
 
     :ok = Server.wait_until_ready(server)
@@ -131,7 +129,7 @@ defmodule Wallaby.Chrome.Chromedriver.ServerTest do
   end
 
   test "shuts down wrapper and chromedriver when server is stopped" do
-    {:ok, chromedriver_path} = Chrome.find_chromedriver_executable()
+    chromedriver_path = write_fake_chromedriver_script!(TestWorkspace.mkdir!())
     {:ok, server} = Server.start_link(chromedriver_path)
     wrapper_script_os_pid = Server.get_wrapper_script_os_pid(server)
     :ok = Server.wait_until_ready(server)
@@ -146,10 +144,15 @@ defmodule Wallaby.Chrome.Chromedriver.ServerTest do
   end
 
   defp write_chrome_wrapper_script!(base_dir, opts \\ []) do
-    {:ok, chromedriver_path} = Chrome.find_chromedriver_executable()
+    chromedriver_path = write_fake_chromedriver_script!(base_dir)
 
     chromedriver_path
     |> ChromeTestScript.build_chromedriver_wrapper_script(opts)
+    |> TestScriptUtils.write_test_script!(base_dir)
+  end
+
+  defp write_fake_chromedriver_script!(base_dir) do
+    ChromeTestScript.build_fake_chromedriver_script()
     |> TestScriptUtils.write_test_script!(base_dir)
   end
 

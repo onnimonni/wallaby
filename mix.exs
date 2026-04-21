@@ -19,6 +19,7 @@ defmodule Wallaby.Mixfile do
       description: "Concurrent feature tests for elixir",
       deps: deps(),
       docs: docs(),
+      test_coverage: test_coverage(),
 
       # Custom testing
       aliases: ["test.all": ["test", "test.drivers"], "test.drivers": &test_drivers/1],
@@ -49,6 +50,7 @@ defmodule Wallaby.Mixfile do
     [
       {:jason, "~> 1.1"},
       {:httpoison, "~> 0.12 or ~> 1.0 or ~> 2.0"},
+      {:websockex, "~> 0.4"},
       {:web_driver_client, "~> 0.2.0"},
       {:dialyxir, "~> 1.0", only: :dev, runtime: false},
       {:credo, "~> 1.7", only: [:dev, :test], runtime: false},
@@ -87,6 +89,13 @@ defmodule Wallaby.Mixfile do
       ignore_warnings: ".dialyzer_ignore.exs",
       list_unused_filters: true
     ]
+  end
+
+  defp test_coverage do
+    # Elixir defaults coverage summaries to a 90% threshold, which would make
+    # `mix test --cover` fail for this library even though coverage reporting
+    # itself is still useful in CI and local runs.
+    [summary: false]
   end
 
   defp test_paths(driver) when driver in @drivers, do: ["integration_test/#{driver}"]

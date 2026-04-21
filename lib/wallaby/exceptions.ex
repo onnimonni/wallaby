@@ -1,6 +1,7 @@
 defmodule Wallaby.QueryError do
   defexception [:message]
 
+  @doc false
   def exception(error) do
     %__MODULE__{message: error}
   end
@@ -17,6 +18,7 @@ end
 defmodule Wallaby.NoBaseUrlError do
   defexception [:message]
 
+  @doc false
   def exception(relative_path) do
     msg = """
     You called visit with #{relative_path}, but did not set a base_url.
@@ -36,6 +38,7 @@ end
 defmodule Wallaby.JSError do
   defexception [:message]
 
+  @doc false
   def exception(js_error) do
     msg = """
     There was an uncaught JavaScript error:
@@ -50,6 +53,7 @@ end
 defmodule Wallaby.StaleReferenceError do
   defexception [:message]
 
+  @doc false
   def exception(_) do
     msg = """
     The element you are trying to reference is stale or no longer attached to the
@@ -66,6 +70,7 @@ end
 defmodule Wallaby.CookieError do
   defexception [:message]
 
+  @doc false
   def exception(_) do
     msg = """
     The cookie you are trying to set has no domain.
@@ -86,6 +91,7 @@ defmodule Wallaby.DependencyError do
           message: String.t()
         }
 
+  @doc false
   def exception(msg) do
     %__MODULE__{message: msg}
   end

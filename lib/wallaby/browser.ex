@@ -80,27 +80,21 @@ defmodule Wallaby.Browser do
   It also means that its easy to create re-usable helper functions without having to worry about
   chaining. You could re-write the above example like this:
 
-  ```
-  def create_todo(page, todo) do
-    find(Query.css(".todo-form"), & fill_in_and_save_todo(&1, todo))
-  end
-
-  def fill_in_and_save_todo(form, todo) do
-    form
-    |> fill_in(Query.text_field("What needs doing?"), with: todo)
-    |> click(Query.button("Save"))
-  end
-
-  def todo_was_created?(page) do
-    find Query.css(page, ".success-notification"), fn(notification) ->
-      assert notification
-      |> has_text?("Todo created successfully!")
-    end
-  end
-
-  assert page
-  |> create_todo("Write Wallaby Documentation")
-  |> todo_was_created?
+  ```elixir
+  iex> create_todo = fn page, todo ->
+  ...>   find(page, Query.css(".todo-form"), &fill_in_and_save_todo.(&1, todo))
+  ...> end
+  iex> fill_in_and_save_todo = fn form, todo ->
+  ...>   form
+  ...>   |> fill_in(Query.text_field("What needs doing?"), with: todo)
+  ...>   |> click(Query.button("Save"))
+  ...> end
+  iex> todo_was_created? = fn page ->
+  ...>   find(page, Query.css(".success-notification"), fn notification ->
+  ...>     assert has_text?(notification, "Todo created successfully!")
+  ...>   end)
+  ...> end
+  iex> page |> create_todo.("Write Wallaby Documentation") |> todo_was_created?.()
   ```
   """
 
@@ -251,7 +245,7 @@ defmodule Wallaby.Browser do
         IO.puts("Screenshot taken, find it at #{build_file_url(path)}")
       end
 
-      Map.update(screenshotable, :screenshots, [], &(&1 ++ [path]))
+      Map.update(screenshotable, :screenshots, [path], &[path | &1])
     rescue
       _ ->
         IO.puts("\nFailed to make a screenshot")
@@ -1493,6 +1487,7 @@ defmodule Wallaby.Browser do
     end
   end
 
+  @doc false
   def execute_query(%{driver: driver} = parent, query) do
     retry(fn ->
       try do

@@ -8,21 +8,21 @@ defmodule Wallaby.DSL do
   ## Example
 
   ```elixir
-  defmodule MyPage do
-    use Wallaby.DSL
-
-    @name_field Query.text_field("Name")
-    @email_field Query.text_field("email")
-    @save_button Query.button("Save")
-
-    def register(session) do
-      session
-      |> visit("/registration.html")
-      |> fill_in(@name_field, with: "Chris")
-      |> fill_in(@email_field, with: "c@keathly.io")
-      |> click(@save_button)
-    end
-  end
+  iex> defmodule MyPage do
+  ...>   use Wallaby.DSL
+  ...>
+  ...>   @name_field Query.text_field("Name")
+  ...>   @email_field Query.text_field("email")
+  ...>   @save_button Query.button("Save")
+  ...>
+  ...>   def run_registration(session) do
+  ...>     session
+  ...>     |> visit("/registration.html")
+  ...>     |> fill_in(@name_field, with: "Chris")
+  ...>     |> fill_in(@email_field, with: "c@keathly.io")
+  ...>     |> click(@save_button)
+  ...>   end
+  ...> end
   ```
   """
 

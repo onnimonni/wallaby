@@ -67,6 +67,68 @@ defmodule Wallaby.TestSupport.Chrome.ChromeTestScript do
     """
   end
 
+  @doc """
+  Builds a fake chromedriver executable that implements `--version`
+  and serves the minimal `/status` endpoint needed by the unit tests.
+  """
+  @spec build_fake_chromedriver_script() :: String.t()
+  def build_fake_chromedriver_script do
+    node_path = System.find_executable("node") || "node"
+
+    """
+    #!/bin/sh
+
+    if [ "$1" = "--version" ]; then
+      echo "ChromeDriver 79.0.3945.36"
+      exit 0
+    fi
+
+    port=""
+
+    for arg in "$@"; do
+      case "$arg" in
+        --port=*)
+          port="${arg#*=}"
+          ;;
+      esac
+    done
+
+    if [ -z "$port" ]; then
+      echo "missing --port argument" >&2
+      exit 64
+    fi
+
+    exec #{node_path} -e '
+    const http = require("http");
+    const port = parseInt(process.argv[1], 10);
+    const body = JSON.stringify({ value: { ready: true, message: "ready" } });
+
+    const server = http.createServer((req, res) => {
+      if (req.url === "/status") {
+        res.writeHead(200, {
+          "Content-Type": "application/json",
+          "Content-Length": Buffer.byteLength(body)
+        });
+        res.end(body);
+        return;
+      }
+
+      res.writeHead(404);
+      res.end("");
+    });
+
+    const shutdown = () => server.close(() => process.exit(0));
+
+    process.on("SIGTERM", shutdown);
+    process.on("SIGINT", shutdown);
+    process.on("SIGHUP", shutdown);
+
+    server.listen(port, "127.0.0.1");
+    setInterval(() => {}, 1000);
+    ' "$port"
+    """
+  end
+
   @type chromedriver_version_mock_script_opt :: {:version, String.t()}
 
   @doc """

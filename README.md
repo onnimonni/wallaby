@@ -95,6 +95,17 @@ Configure the driver.
 # Chrome
 config :wallaby, driver: Wallaby.Chrome # default
 
+# Lightpanda (experimental)
+config :wallaby,
+  driver: Wallaby.Lightpanda,
+  lightpanda: [
+    # Option 1: connect to an existing CDP endpoint
+    url: "ws://127.0.0.1:9222/"
+
+    # Option 2: let Wallaby start the binary for you
+    # path: "/path/to/lightpanda"
+  ]
+
 # Selenium
 config :wallaby, driver: Wallaby.Selenium
 ```
@@ -104,9 +115,16 @@ You'll need to install the actual drivers as well.
 - Chrome
   - [`chromedriver`](https://chromedriver.chromium.org/downloads)
 
+- Lightpanda (experimental)
+  - [`lightpanda`](https://github.com/lightpanda-io/browser)
+  - CDP-compatible endpoint exposed by `lightpanda serve`
+
 - Selenium
   - [`selenium`](https://www.selenium.dev/downloads/)
   - [`geckodriver`](https://github.com/mozilla/geckodriver) (for Firefox) or [`chromedriver`](https://chromedriver.chromium.org/downloads) (for Chrome)
+
+The Lightpanda driver is intentionally narrower than the Chrome/WebDriver implementation today.
+Core navigation, queries, forms, cookies, screenshots, and script execution work through CDP, but some lower-level window, dialog, and pointer APIs still have gaps.
 
 Ensure that Wallaby is started in your `test_helper.exs`:
 
@@ -641,6 +659,14 @@ config :wallaby,
   hackney_options: [timeout: 5_000]
 ```
 
+## Architecture
+
+Wallaby exposes a driver abstraction over browser automation backends. The public browser, element, and query APIs stay stable while individual drivers translate those operations to the underlying protocol, such as WebDriver for Chrome and Selenium or CDP for the experimental Lightpanda integration.
+
+## Risks
+
+Browser automation depends on external browser engines and protocol implementations, so behavior can vary across drivers and browser versions. The Lightpanda driver is still experimental and may not yet match Chrome/WebDriver parity for every low-level window, dialog, pointer, or touch interaction.
+
 ## Contributing
 
 Wallaby is a community project. Pull Requests (PRs) and reporting issues are greatly welcome.
@@ -675,3 +701,7 @@ $ mix test.all
 ### Helpful Links
 
 - [ChromeDriver Issue Tracker](https://issues.chromium.org/issues?q=status:open%20componentid:1608258&s=created_time:desc)
+
+## License
+
+Wallaby is released under the MIT license. See [LICENSE.md](LICENSE.md) for details.
