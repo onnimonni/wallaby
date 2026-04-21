@@ -124,7 +124,10 @@ You'll need to install the actual drivers as well.
   - [`geckodriver`](https://github.com/mozilla/geckodriver) (for Firefox) or [`chromedriver`](https://chromedriver.chromium.org/downloads) (for Chrome)
 
 The Lightpanda driver is intentionally narrower than the Chrome/WebDriver implementation today.
-Core navigation, queries, forms, cookies, screenshots, and script execution work through CDP, but some lower-level window, dialog, and pointer APIs still have gaps.
+Core navigation, queries, forms, cookies, screenshots, and script execution work through CDP.
+It also surfaces uncaught JavaScript exceptions and failed asset loads through Wallaby's existing `:js_errors`
+and `:js_logger` settings so test automation can react to broken frontend behavior.
+Some lower-level window, dialog, and pointer APIs still have gaps.
 
 Ensure that Wallaby is started in your `test_helper.exs`:
 

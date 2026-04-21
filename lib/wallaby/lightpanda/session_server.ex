@@ -3,7 +3,7 @@ defmodule Wallaby.Lightpanda.SessionServer do
 
   use GenServer
 
-  alias Wallaby.Lightpanda.Transport
+  alias Wallaby.Lightpanda.{Logger, Transport}
 
   @default_wait_timeout :timer.seconds(5)
 
@@ -187,6 +187,9 @@ defmodule Wallaby.Lightpanda.SessionServer do
     GenServer.call(pid, :current_target_id, :infinity)
   end
 
+  @spec log(pid()) :: {:ok, [map()]} | {:error, term()}
+  def log(pid), do: GenServer.call(pid, :drain_logs, :infinity)
+
   @spec find_elements(pid(), String.t() | nil, Wallaby.Query.compiled()) ::
           {:ok, [String.t()]} | {:error, term()}
   def find_elements(pid, parent_id, query) do
@@ -298,7 +301,7 @@ defmodule Wallaby.Lightpanda.SessionServer do
 
   @impl GenServer
   def init({ws_url, opts}) do
-    {:ok, transport_pid} = Transport.start_link(ws_url)
+    {:ok, transport_pid} = Transport.start_link(ws_url, self())
 
     with {:ok, target_id} <- create_target(transport_pid, nil),
          {:ok, session_id} <- attach_target(transport_pid, target_id),
@@ -308,6 +311,7 @@ defmodule Wallaby.Lightpanda.SessionServer do
              current_session_id: session_id,
              current_target_id: target_id,
              frame_stack: [],
+             logs: [],
              targets: %{target_id => session_id},
              transport_pid: transport_pid
            }) do
@@ -336,8 +340,23 @@ defmodule Wallaby.Lightpanda.SessionServer do
   end
 
   @impl GenServer
+  def handle_info({:cdp_event, event}, state) do
+    case Logger.from_event(event) do
+      nil ->
+        {:noreply, state}
+
+      log ->
+        {:noreply, %{state | logs: [log | state.logs]}}
+    end
+  end
+
+  @impl GenServer
   def handle_call(:current_target_id, _from, state) do
     {:reply, {:ok, state.current_target_id}, state}
+  end
+
+  def handle_call(:drain_logs, _from, state) do
+    {:reply, {:ok, Enum.reverse(state.logs)}, %{state | logs: []}}
   end
 
   def handle_call({:find_elements, parent_id, query}, _from, state) do

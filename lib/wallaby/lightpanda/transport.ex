@@ -33,9 +33,9 @@ defmodule Wallaby.Lightpanda.Transport do
 
   @type call_opt :: {:session_id, String.t()}
 
-  @spec start_link(String.t()) :: GenServer.on_start()
-  def start_link(ws_url) do
-    GenServer.start_link(__MODULE__, ws_url)
+  @spec start_link(String.t(), pid()) :: GenServer.on_start()
+  def start_link(ws_url, owner_pid) do
+    GenServer.start_link(__MODULE__, {ws_url, owner_pid})
   end
 
   @spec call(pid(), String.t(), map(), [call_opt]) :: {:ok, map()} | {:error, map()}
@@ -44,10 +44,10 @@ defmodule Wallaby.Lightpanda.Transport do
   end
 
   @impl GenServer
-  def init(ws_url) do
+  def init({ws_url, owner_pid}) do
     {:ok, ws_pid} = Websocket.start_link(ws_url)
 
-    {:ok, %{next_id: 1, pending: %{}, ws_pid: ws_pid}}
+    {:ok, %{next_id: 1, owner_pid: owner_pid, pending: %{}, ws_pid: ws_pid}}
   end
 
   @impl GenServer
@@ -82,6 +82,10 @@ defmodule Wallaby.Lightpanda.Transport do
     case Jason.decode(raw_msg) do
       {:ok, %{"id" => id} = msg} ->
         {:noreply, handle_response_message(state, pending, id, msg)}
+
+      {:ok, %{"method" => _method} = msg} ->
+        send(state.owner_pid, {:cdp_event, msg})
+        {:noreply, state}
 
       _ ->
         {:noreply, state}
