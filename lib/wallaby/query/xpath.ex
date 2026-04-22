@@ -15,7 +15,9 @@ defmodule Wallaby.Query.XPath do
   https://github.com/jnicklas/xpath/blob/master/lib/xpath/html.rb
   """
   def link(lnk) do
-    ~s{.//a[./@href][(((./@id = "#{lnk}" or contains(normalize-space(string(.)), "#{lnk}")) or contains(./@title, "#{lnk}")) or .//img[contains(./@alt, "#{lnk}")])]}
+    s = xpath_string(lnk)
+
+    ~s{.//a[./@href][(((./@id = #{s} or contains(normalize-space(string(.)), #{s})) or contains(./@title, #{s})) or .//img[contains(./@alt, #{s})])]}
   end
 
   @doc """
@@ -23,9 +25,10 @@ defmodule Wallaby.Query.XPath do
   """
   def button(query) do
     types = "./@type = 'submit' or ./@type = 'reset' or ./@type = 'button' or ./@type = 'image'"
+    s = xpath_string(query)
 
     locator =
-      ~s{(((./@id = "#{query}" or ./@name = "#{query}" or ./@value = "#{query}" or ./@alt = "#{query}" or ./@title = "#{query}" or contains(normalize-space(string(.)), "#{query}"))))}
+      ~s{(((./@id = #{s} or ./@name = #{s} or ./@value = #{s} or ./@alt = #{s} or ./@title = #{s} or contains(normalize-space(string(.)), #{s}))))}
 
     ~s{.//input[#{types}][#{locator}] | .//button[(not(./@type) or #{types})][#{locator}]}
   end
@@ -34,7 +37,9 @@ defmodule Wallaby.Query.XPath do
   Match any radio buttons
   """
   def radio_button(query) do
-    ~s{.//input[./@type = 'radio'][(((./@id = "#{query}" or ./@name = "#{query}") or ./@placeholder = "#{query}") or ./@id = //label[contains(normalize-space(string(.)), "#{query}")]/@for)] | .//label[contains(normalize-space(string(.)), "#{query}")]//.//input[./@type = "radio"]}
+    s = xpath_string(query)
+
+    ~s{.//input[./@type = 'radio'][(((./@id = #{s} or ./@name = #{s}) or ./@placeholder = #{s}) or ./@id = //label[contains(normalize-space(string(.)), #{s})]/@for)] | .//label[contains(normalize-space(string(.)), #{s})]//.//input[./@type = "radio"]}
   end
 
   @doc """
@@ -43,48 +48,80 @@ defmodule Wallaby.Query.XPath do
   `hidden`, or `file`.
   """
   def fillable_field(query) when is_binary(query) do
-    ~s{.//*[self::input | self::textarea][not(./@type = 'submit' or ./@type = 'image' or ./@type = 'radio' or ./@type = 'checkbox' or ./@type = 'hidden' or ./@type = 'file')][(((./@id = "#{query}" or ./@name = "#{query}") or ./@placeholder = "#{query}") or ./@id = //label[contains(normalize-space(string(.)), "#{query}")]/@for)] | .//label[contains(normalize-space(string(.)), "#{query}")]//.//*[self::input | self::textarea][not(./@type = 'submit' or ./@type = 'image' or ./@type = 'radio' or ./@type = 'checkbox' or ./@type = 'hidden' or ./@type = 'file')]}
+    s = xpath_string(query)
+
+    ~s{.//*[self::input | self::textarea][not(./@type = 'submit' or ./@type = 'image' or ./@type = 'radio' or ./@type = 'checkbox' or ./@type = 'hidden' or ./@type = 'file')][(((./@id = #{s} or ./@name = #{s}) or ./@placeholder = #{s}) or ./@id = //label[contains(normalize-space(string(.)), #{s})]/@for)] | .//label[contains(normalize-space(string(.)), #{s})]//.//*[self::input | self::textarea][not(./@type = 'submit' or ./@type = 'image' or ./@type = 'radio' or ./@type = 'checkbox' or ./@type = 'hidden' or ./@type = 'file')]}
   end
 
   @doc """
   Match any checkboxes
   """
   def checkbox(query) do
-    ~s{.//input[./@type = 'checkbox'][(((./@id = "#{query}" or ./@name = "#{query}") or ./@placeholder = "#{query}") or ./@id = //label[contains(normalize-space(string(.)), "#{query}")]/@for)] | .//label[contains(normalize-space(string(.)), "#{query}")]//.//input[./@type = "checkbox"]}
+    s = xpath_string(query)
+
+    ~s{.//input[./@type = 'checkbox'][(((./@id = #{s} or ./@name = #{s}) or ./@placeholder = #{s}) or ./@id = //label[contains(normalize-space(string(.)), #{s})]/@for)] | .//label[contains(normalize-space(string(.)), #{s})]//.//input[./@type = "checkbox"]}
   end
 
   @doc """
   Match any `select` by name, id, or label.
   """
   def select(query) do
-    ~s{.//select[(((./@id = "#{query}" or ./@name = "#{query}")) or ./@name = //label[contains(normalize-space(string(.)), "#{query}")]/@for or ./@id = //label[contains(normalize-space(string(.)), "#{query}")]/@for)] | .//label[contains(normalize-space(string(.)), "#{query}")]//.//select}
+    s = xpath_string(query)
+
+    ~s{.//select[(((./@id = #{s} or ./@name = #{s})) or ./@name = //label[contains(normalize-space(string(.)), #{s})]/@for or ./@id = //label[contains(normalize-space(string(.)), #{s})]/@for)] | .//label[contains(normalize-space(string(.)), #{s})]//.//select}
   end
 
   @doc """
   Match any `option` by visible text
   """
   def option(query) do
-    ~s{.//option[normalize-space(text())="#{query}"]}
+    s = xpath_string(query)
+    ~s{.//option[normalize-space(text())=#{s}]}
   end
 
   @doc """
   Matches any file field by name, id, or label
   """
   def file_field(query) do
-    ~s{.//input[./@type = 'file'][(((./@id = "#{query}" or ./@name = "#{query}")) or ./@id = //label[contains(normalize-space(string(.)), "#{query}")]/@for)] | .//label[contains(normalize-space(string(.)), "#{query}")]//.//input[./@type = 'file']}
+    s = xpath_string(query)
+
+    ~s{.//input[./@type = 'file'][(((./@id = #{s} or ./@name = #{s})) or ./@id = //label[contains(normalize-space(string(.)), #{s})]/@for)] | .//label[contains(normalize-space(string(.)), #{s})]//.//input[./@type = 'file']}
   end
 
   @doc """
   Matches any element by its inner text.
   """
   def text(selector) do
-    ~s{.//*[contains(normalize-space(text()), "#{selector}")]}
+    s = xpath_string(selector)
+    ~s{.//*[contains(normalize-space(text()), #{s})]}
   end
 
   @doc """
   Matches any element by its attribute name and value pair.
   """
   def attribute(name, value) do
-    ~s{.//*[./@#{name} = "#{value}"]}
+    ~s{.//*[./@#{name} = #{xpath_string(value)}]}
+  end
+
+  # XPath 1.0 has no escape sequences for string literals. The workaround:
+  # - no double quotes → wrap in double quotes (common case, same output as before)
+  # - no single quotes → wrap in single quotes
+  # - both quote types → use concat() to compose fragments
+  defp xpath_string(value) do
+    cond do
+      not String.contains?(value, "\"") ->
+        ~s("#{value}")
+
+      not String.contains?(value, "'") ->
+        "'#{value}'"
+
+      true ->
+        parts =
+          value
+          |> String.split("\"")
+          |> Enum.map_join(~s(, '"', ), fn part -> ~s("#{part}") end)
+
+        "concat(#{parts})"
+    end
   end
 end

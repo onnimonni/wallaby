@@ -6,6 +6,10 @@ defmodule Wallaby.Lightpanda.SessionServer do
   alias Wallaby.Lightpanda.{Logger, Transport}
 
   @default_wait_timeout :timer.seconds(5)
+  # Maximum time to wait for a Lightpanda CDP operation before raising.
+  # Prevents hung browser processes from deadlocking the test suite indefinitely.
+  # Configurable via config :wallaby, :lightpanda_call_timeout, timeout_in_ms
+  @call_timeout Application.compile_env(:wallaby, :lightpanda_call_timeout, :timer.seconds(30))
 
   @helper_install_script """
   (() => {
@@ -184,120 +188,120 @@ defmodule Wallaby.Lightpanda.SessionServer do
 
   @spec current_target_id(pid()) :: {:ok, String.t()} | {:error, term()}
   def current_target_id(pid) do
-    GenServer.call(pid, :current_target_id, :infinity)
+    GenServer.call(pid, :current_target_id, @call_timeout)
   end
 
   @spec log(pid()) :: {:ok, [map()]} | {:error, term()}
-  def log(pid), do: GenServer.call(pid, :drain_logs, :infinity)
+  def log(pid), do: GenServer.call(pid, :drain_logs, @call_timeout)
 
   @spec find_elements(pid(), String.t() | nil, Wallaby.Query.compiled()) ::
           {:ok, [String.t()]} | {:error, term()}
   def find_elements(pid, parent_id, query) do
-    GenServer.call(pid, {:find_elements, parent_id, query}, :infinity)
+    GenServer.call(pid, {:find_elements, parent_id, query}, @call_timeout)
   end
 
   @spec execute_script(pid(), String.t(), list()) :: {:ok, any()} | {:error, term()}
   def execute_script(pid, script, args) do
-    GenServer.call(pid, {:execute_script, script, args}, :infinity)
+    GenServer.call(pid, {:execute_script, script, args}, @call_timeout)
   end
 
   @spec execute_script_async(pid(), String.t(), list()) :: {:ok, any()} | {:error, term()}
   def execute_script_async(pid, script, args) do
-    GenServer.call(pid, {:execute_script_async, script, args}, :infinity)
+    GenServer.call(pid, {:execute_script_async, script, args}, @call_timeout)
   end
 
   @spec visit(pid(), String.t()) :: :ok | {:error, term()}
   def visit(pid, url) do
-    GenServer.call(pid, {:visit, url}, :infinity)
+    GenServer.call(pid, {:visit, url}, @call_timeout)
   end
 
   @spec current_url(pid()) :: {:ok, String.t()} | {:error, term()}
-  def current_url(pid), do: GenServer.call(pid, :current_url, :infinity)
+  def current_url(pid), do: GenServer.call(pid, :current_url, @call_timeout)
 
   @spec page_title(pid()) :: {:ok, String.t()} | {:error, term()}
-  def page_title(pid), do: GenServer.call(pid, :page_title, :infinity)
+  def page_title(pid), do: GenServer.call(pid, :page_title, @call_timeout)
 
   @spec page_source(pid()) :: {:ok, String.t()} | {:error, term()}
-  def page_source(pid), do: GenServer.call(pid, :page_source, :infinity)
+  def page_source(pid), do: GenServer.call(pid, :page_source, @call_timeout)
 
   @spec attribute(pid(), String.t(), String.t()) :: {:ok, String.t() | nil} | {:error, term()}
   def attribute(pid, element_id, name) do
-    GenServer.call(pid, {:attribute, element_id, name}, :infinity)
+    GenServer.call(pid, {:attribute, element_id, name}, @call_timeout)
   end
 
   @spec text(pid(), String.t()) :: {:ok, String.t()} | {:error, term()}
-  def text(pid, element_id), do: GenServer.call(pid, {:text, element_id}, :infinity)
+  def text(pid, element_id), do: GenServer.call(pid, {:text, element_id}, @call_timeout)
 
   @spec displayed(pid(), String.t()) :: {:ok, boolean()} | {:error, term()}
-  def displayed(pid, element_id), do: GenServer.call(pid, {:displayed, element_id}, :infinity)
+  def displayed(pid, element_id), do: GenServer.call(pid, {:displayed, element_id}, @call_timeout)
 
   @spec selected(pid(), String.t()) :: {:ok, boolean()} | {:error, term()}
-  def selected(pid, element_id), do: GenServer.call(pid, {:selected, element_id}, :infinity)
+  def selected(pid, element_id), do: GenServer.call(pid, {:selected, element_id}, @call_timeout)
 
   @spec clear(pid(), String.t()) :: {:ok, nil} | {:error, term()}
-  def clear(pid, element_id), do: GenServer.call(pid, {:clear, element_id}, :infinity)
+  def clear(pid, element_id), do: GenServer.call(pid, {:clear, element_id}, @call_timeout)
 
   @spec set_value(pid(), String.t(), any()) :: {:ok, nil} | {:error, term()}
   def set_value(pid, element_id, value) do
-    GenServer.call(pid, {:set_value, element_id, value}, :infinity)
+    GenServer.call(pid, {:set_value, element_id, value}, @call_timeout)
   end
 
   @spec click(pid(), String.t()) :: {:ok, nil} | {:error, term()}
-  def click(pid, element_id), do: GenServer.call(pid, {:click, element_id}, :infinity)
+  def click(pid, element_id), do: GenServer.call(pid, {:click, element_id}, @call_timeout)
 
   @spec hover(pid(), String.t()) :: {:ok, nil} | {:error, term()}
-  def hover(pid, element_id), do: GenServer.call(pid, {:hover, element_id}, :infinity)
+  def hover(pid, element_id), do: GenServer.call(pid, {:hover, element_id}, @call_timeout)
 
   @spec send_keys(pid(), String.t() | nil, list()) :: {:ok, nil} | {:error, term()}
   def send_keys(pid, element_id, keys) do
-    GenServer.call(pid, {:send_keys, element_id, keys}, :infinity)
+    GenServer.call(pid, {:send_keys, element_id, keys}, @call_timeout)
   end
 
   @spec take_screenshot(pid(), String.t() | nil) :: {:ok, binary()} | {:error, term()}
   def take_screenshot(pid, element_id \\ nil) do
-    GenServer.call(pid, {:take_screenshot, element_id}, :infinity)
+    GenServer.call(pid, {:take_screenshot, element_id}, @call_timeout)
   end
 
   @spec cookies(pid()) :: {:ok, [map()]} | {:error, term()}
-  def cookies(pid), do: GenServer.call(pid, :cookies, :infinity)
+  def cookies(pid), do: GenServer.call(pid, :cookies, @call_timeout)
 
   @spec set_cookie(pid(), String.t(), String.t(), keyword()) :: {:ok, nil} | {:error, term()}
   def set_cookie(pid, key, value, attributes) do
-    GenServer.call(pid, {:set_cookie, key, value, attributes}, :infinity)
+    GenServer.call(pid, {:set_cookie, key, value, attributes}, @call_timeout)
   end
 
   @spec window_handles(pid()) :: {:ok, [String.t()]} | {:error, term()}
-  def window_handles(pid), do: GenServer.call(pid, :window_handles, :infinity)
+  def window_handles(pid), do: GenServer.call(pid, :window_handles, @call_timeout)
 
   @spec focus_window(pid(), String.t()) :: {:ok, nil} | {:error, term()}
-  def focus_window(pid, handle), do: GenServer.call(pid, {:focus_window, handle}, :infinity)
+  def focus_window(pid, handle), do: GenServer.call(pid, {:focus_window, handle}, @call_timeout)
 
   @spec close_window(pid()) :: {:ok, nil} | {:error, term()}
-  def close_window(pid), do: GenServer.call(pid, :close_window, :infinity)
+  def close_window(pid), do: GenServer.call(pid, :close_window, @call_timeout)
 
   @spec focus_frame(pid(), String.t() | nil) :: {:ok, nil} | {:error, term()}
   def focus_frame(pid, frame_element_id) do
-    GenServer.call(pid, {:focus_frame, frame_element_id}, :infinity)
+    GenServer.call(pid, {:focus_frame, frame_element_id}, @call_timeout)
   end
 
   @spec focus_parent_frame(pid()) :: {:ok, nil} | {:error, term()}
-  def focus_parent_frame(pid), do: GenServer.call(pid, :focus_parent_frame, :infinity)
+  def focus_parent_frame(pid), do: GenServer.call(pid, :focus_parent_frame, @call_timeout)
 
   @spec get_window_size(pid()) :: {:ok, map()} | {:error, term()}
-  def get_window_size(pid), do: GenServer.call(pid, :get_window_size, :infinity)
+  def get_window_size(pid), do: GenServer.call(pid, :get_window_size, @call_timeout)
 
   @spec set_window_size(pid(), pos_integer(), pos_integer()) :: {:ok, nil} | {:error, term()}
   def set_window_size(pid, width, height) do
-    GenServer.call(pid, {:set_window_size, width, height}, :infinity)
+    GenServer.call(pid, {:set_window_size, width, height}, @call_timeout)
   end
 
   @spec element_size(pid(), String.t()) :: {:ok, tuple()} | {:error, term()}
   def element_size(pid, element_id),
-    do: GenServer.call(pid, {:element_size, element_id}, :infinity)
+    do: GenServer.call(pid, {:element_size, element_id}, @call_timeout)
 
   @spec element_location(pid(), String.t()) :: {:ok, tuple()} | {:error, term()}
   def element_location(pid, element_id),
-    do: GenServer.call(pid, {:element_location, element_id}, :infinity)
+    do: GenServer.call(pid, {:element_location, element_id}, @call_timeout)
 
   @impl GenServer
   def init({ws_url, opts}) do

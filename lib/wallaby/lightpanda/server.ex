@@ -145,7 +145,8 @@ defmodule Wallaby.Lightpanda.BrowserServer do
           :use_stdio,
           :stderr_to_stdout,
           :exit_status,
-          args: ["serve", "--host", @default_host, "--port", Integer.to_string(port)]
+          args: ["serve", "--host", @default_host, "--port", Integer.to_string(port)],
+          env: [{~c"LIGHTPANDA_DISABLE_TELEMETRY", ~c"true"}]
         ]
       )
 

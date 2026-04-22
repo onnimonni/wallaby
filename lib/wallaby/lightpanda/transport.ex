@@ -10,7 +10,8 @@ defmodule Wallaby.Lightpanda.Transport do
 
     @spec start_link(String.t()) :: GenServer.on_start()
     def start_link(ws_url) do
-      WebSockex.start_link(ws_url, __MODULE__, %{parent_pid: self()})
+      opts = if String.starts_with?(ws_url, "wss://"), do: [insecure: false], else: []
+      WebSockex.start_link(ws_url, __MODULE__, %{parent_pid: self()}, opts)
     end
 
     @impl WebSockex

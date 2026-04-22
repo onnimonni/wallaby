@@ -144,6 +144,7 @@ defmodule Wallaby.Browser do
         {:ok, result}
 
       {:error, :stale_reference} ->
+        Process.sleep(10)
         retry(f, start_time)
 
       {:error, :invalid_selector} ->
