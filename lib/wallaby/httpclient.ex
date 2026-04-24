@@ -11,8 +11,7 @@ defmodule Wallaby.HTTPClient do
   @type web_driver_error_reason :: :stale_reference | :invalid_selector | :unexpected_alert
 
   @status_obscured 13
-  # The maximum time we'll sleep is for 50ms
-  @max_jitter 50
+  @base_backoff 50
 
   @doc """
   Sends a request to the webdriver API and parses the
@@ -56,7 +55,7 @@ defmodule Wallaby.HTTPClient do
     |> handle_response()
     |> case do
       {:error, :httpoison, error} ->
-        :timer.sleep(jitter())
+        :timer.sleep(jitter(retry_count))
         make_request(method, url, body, retry_count + 1, [inspect(error) | retry_reasons])
 
       result ->
@@ -161,7 +160,10 @@ defmodule Wallaby.HTTPClient do
     %{using: "css selector", value: css}
   end
 
-  defp jitter, do: :rand.uniform(@max_jitter)
+  defp jitter(retry_count) do
+    cap = min(1000, @base_backoff * Integer.pow(2, retry_count))
+    :rand.uniform(max(cap, 1))
+  end
 
   defp coerce_json_message(%{"value" => %{"message" => message} = value} = response) do
     value =

@@ -587,14 +587,7 @@ defmodule Wallaby.Chrome do
     headless? = resolve_opt(opts, :headless)
 
     capabilities
-    |> update_unless_nil(:args, headless?, fn args ->
-      if headless? do
-        (args ++ ["--headless"])
-        |> Enum.uniq()
-      else
-        args -- ["--headless"]
-      end
-    end)
+    |> update_unless_nil(:args, headless?, &set_headless_arg(&1, headless?))
   end
 
   defp put_binary_config(capabilities, opts) do
@@ -634,5 +627,17 @@ defmodule Wallaby.Chrome do
   defp update_unless_nil(capabilities, key, _, updater) do
     capabilities
     |> update_in([:chromeOptions, key], updater)
+  end
+
+  defp set_headless_arg(args, true) do
+    if Enum.member?(args, "--headless") do
+      args
+    else
+      Enum.reverse(["--headless" | Enum.reverse(args)])
+    end
+  end
+
+  defp set_headless_arg(args, false) do
+    args -- ["--headless"]
   end
 end

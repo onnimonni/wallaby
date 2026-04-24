@@ -16,6 +16,7 @@ defmodule Wallaby do
 
   @drivers %{
     "chrome" => Wallaby.Chrome,
+    "lightpanda" => Wallaby.Lightpanda,
     "selenium" => Wallaby.Selenium
   }
 

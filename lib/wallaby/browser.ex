@@ -80,27 +80,21 @@ defmodule Wallaby.Browser do
   It also means that its easy to create re-usable helper functions without having to worry about
   chaining. You could re-write the above example like this:
 
-  ```
-  def create_todo(page, todo) do
-    find(Query.css(".todo-form"), & fill_in_and_save_todo(&1, todo))
-  end
-
-  def fill_in_and_save_todo(form, todo) do
-    form
-    |> fill_in(Query.text_field("What needs doing?"), with: todo)
-    |> click(Query.button("Save"))
-  end
-
-  def todo_was_created?(page) do
-    find Query.css(page, ".success-notification"), fn(notification) ->
-      assert notification
-      |> has_text?("Todo created successfully!")
-    end
-  end
-
-  assert page
-  |> create_todo("Write Wallaby Documentation")
-  |> todo_was_created?
+  ```elixir
+  iex> create_todo = fn page, todo ->
+  ...>   find(page, Query.css(".todo-form"), &fill_in_and_save_todo.(&1, todo))
+  ...> end
+  iex> fill_in_and_save_todo = fn form, todo ->
+  ...>   form
+  ...>   |> fill_in(Query.text_field("What needs doing?"), with: todo)
+  ...>   |> click(Query.button("Save"))
+  ...> end
+  iex> todo_was_created? = fn page ->
+  ...>   find(page, Query.css(".success-notification"), fn notification ->
+  ...>     assert has_text?(notification, "Todo created successfully!")
+  ...>   end)
+  ...> end
+  iex> page |> create_todo.("Write Wallaby Documentation") |> todo_was_created?.()
   ```
   """
 
@@ -135,11 +129,8 @@ defmodule Wallaby.Browser do
 
   ## Note
 
-  It is possible that this function never halts. Whenever we experience a stale
-  reference error we retry the query without checking to see if we've run over
-  our time. In practice we should eventually be able to query the DOM in a stable
-  state. However, if this error does continue to occur it will cause wallaby to
-  loop forever (or until the test is killed by exunit).
+  Stale reference errors are retried until the element stabilises or `max_wait_time`
+  is exceeded, at which point `{:error, :stale_reference}` is returned.
   """
   @type sync_result :: {:ok, any()} | {:error, any()}
   @spec retry((-> sync_result), non_neg_integer()) :: sync_result()
@@ -150,7 +141,12 @@ defmodule Wallaby.Browser do
         {:ok, result}
 
       {:error, :stale_reference} ->
-        retry(f, start_time)
+        if max_time_exceeded?(start_time) do
+          {:error, :stale_reference}
+        else
+          Process.sleep(10)
+          retry(f, start_time)
+        end
 
       {:error, :invalid_selector} ->
         {:error, :invalid_selector}
@@ -251,7 +247,7 @@ defmodule Wallaby.Browser do
         IO.puts("Screenshot taken, find it at #{build_file_url(path)}")
       end
 
-      Map.update(screenshotable, :screenshots, [], &(&1 ++ [path]))
+      Map.update(screenshotable, :screenshots, [path], &[path | &1])
     rescue
       _ ->
         IO.puts("\nFailed to make a screenshot")
@@ -1493,6 +1489,7 @@ defmodule Wallaby.Browser do
     end
   end
 
+  @doc false
   def execute_query(%{driver: driver} = parent, query) do
     retry(fn ->
       try do

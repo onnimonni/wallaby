@@ -56,16 +56,16 @@ defmodule Wallaby.Query do
   If the queries need to be dynamic then you should create a module that
   encapsulates the queries as functions:
 
-  ```
-  defmodule TodoListPage do
-    def todo_list do
-      Query.css(".todo-list")
-    end
-
-    def todos(count) do
-      Query.css(".todo", count: count)
-    end
-  end
+  ```elixir
+  iex> defmodule TodoListPage do
+  ...>   def todo_list_query do
+  ...>     Query.css(".todo-list")
+  ...>   end
+  ...>
+  ...>   def todos_query(count) do
+  ...>     Query.css(".todo", count: count)
+  ...>   end
+  ...> end
   ```
 
   ## What does my query do?
@@ -511,14 +511,17 @@ defmodule Wallaby.Query do
     end
   end
 
+  @doc false
   def at_number(%Query{conditions: conditions}) do
     Keyword.get(conditions, :at)
   end
 
+  @doc false
   def inner_text(%Query{conditions: conditions}) do
     Keyword.get(conditions, :text)
   end
 
+  @doc false
   def result(query) do
     if specific_element_requested(query) do
       [element] = query.result
@@ -528,10 +531,12 @@ defmodule Wallaby.Query do
     end
   end
 
+  @doc false
   def specific_element_requested(query) do
     count(query) == 1 || at_number(query) != :all
   end
 
+  @doc false
   def matches_count?(%{conditions: conditions} = query, count) do
     query_count = count(query)
 

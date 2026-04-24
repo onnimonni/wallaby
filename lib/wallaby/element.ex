@@ -11,13 +11,13 @@ defmodule Wallaby.Element do
 
   These functions can be used to create new actions specific to your application:
 
-  ```
-  def create_todo(todo_field, todo_text) do
-    todo_field
-    |> Element.click()
-    |> Element.fill_in(with: todo_text)
-    |> Element.send_keys([:enter])
-  end
+  ```elixir
+  iex> create_todo = fn todo_field, todo_text ->
+  ...>   todo_field
+  ...>   |> Element.click()
+  ...>   |> Element.fill_in(with: todo_text)
+  ...>   |> Element.send_keys([:enter])
+  ...> end
   ```
 
   ## Retrying
@@ -271,6 +271,7 @@ end
 defimpl Inspect, for: Wallaby.Element do
   import Inspect.Algebra
 
+  @doc false
   def inspect(element, opts) do
     additional_output =
       try do

@@ -48,6 +48,9 @@ defmodule Wallaby.Helpers.KeyCodes do
   """
 
   # Encode a list of key codes to a usable JSON representation.
+  @doc """
+  Encodes a list of key inputs into the JSON payload expected by WebDriver.
+  """
   @spec json(list(atom)) :: String.t()
   def json(keys) when is_list(keys) do
     unicode =
@@ -59,6 +62,9 @@ defmodule Wallaby.Helpers.KeyCodes do
   end
 
   # Ensures a list of keys are in binary form to check for local files.
+  @doc """
+  Converts atoms and binaries into a normalized list of key strings.
+  """
   @spec chars(list() | binary()) :: [binary()]
   def chars(keys) do
     keys

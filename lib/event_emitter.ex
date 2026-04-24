@@ -51,6 +51,8 @@ defmodule EventEmitter do
 
   use GenServer
 
+  @emit_events Application.compile_env(:wallaby, :enable_event_emitter, false)
+
   @type event :: %{
           optional(:metadata) => map(),
           required(:name) => String.t()
@@ -73,7 +75,7 @@ defmodule EventEmitter do
   end
 
   defmacro emit(event) do
-    if Mix.env() == :test do
+    if @emit_events do
       quote do
         EventEmitter.emit_event(unquote(event))
       end
