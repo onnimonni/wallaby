@@ -39,9 +39,9 @@ defmodule Wallaby.Lightpanda.Transport do
     GenServer.start_link(__MODULE__, {ws_url, owner_pid})
   end
 
-  @spec call(pid(), String.t(), map(), [call_opt]) :: {:ok, map()} | {:error, map()}
-  def call(pid, method, params \\ %{}, opts \\ []) do
-    GenServer.call(pid, {:call, method, params, opts}, :infinity)
+  @spec call(pid(), String.t(), map(), [call_opt], timeout()) :: {:ok, map()} | {:error, map()}
+  def call(pid, method, params \\ %{}, opts \\ [], timeout \\ :infinity) do
+    GenServer.call(pid, {:call, method, params, opts}, timeout)
   end
 
   @impl GenServer
